@@ -1,0 +1,13 @@
+TICKET    = RITM_MOCK
+AURORA_URL = http://127.0.0.1:8765
+CLIENT    = Goodwin Procter LLP
+PROJECT   = Goodwin Procter - Compass Therapeutics LLC - SEC Investigation - 2026
+WORKSPACE = A33881
+CONFIRM_BEFORE_SAVE = no
+
+USERS:
+Rahul.Anil@consilio.com	Anil	Rahul
+David.McCormick@consilio.com	McCormick	David
+Lori.Ham@consilio.com	Ham	Lori
+Sam.Charbonneau@consilio.com	Charbonneau	Sam
+Ghost.User@consilio.com	User	Ghost

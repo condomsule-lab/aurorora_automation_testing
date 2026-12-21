@@ -1,0 +1,39 @@
+# ===== Aurora PM access ticket =====
+# Copy these values from the RITM (right-hand column of "Requested Item").
+# Lines starting with # are ignored.
+
+TICKET    = RITM0295324
+
+# "Ultimate Billing Client" field
+CLIENT    = Goodwin Procter LLP
+
+# "Engagement" field  (= the Aurora project name)
+PROJECT   = Goodwin Procter - Compass Therapeutics LLC - SEC Investigation - 2026
+
+# "Alpha Code" field  (= the workspace)
+WORKSPACE = A33881
+
+# Usually stays the same:
+ROLE                     = Consilio User
+PROJECT_PERMISSION_GROUP = Consilio Advanced User
+# Leave empty to accept whatever Aurora defaults to when a NEW client is added:
+CLIENT_PERMISSION_GROUP  =
+
+# yes = the bot fills the form, then waits for you to press "Save" in a yellow box in the browser
+# no  = fully automatic
+CONFIRM_BEFORE_SAVE = yes
+
+# msedge (default), chrome, or the full path to msedge.exe
+BROWSER = msedge
+
+# Paste the "Project Managers" rows from the RITM below this line.
+# Anything works - whole rows, one e-mail per line, commas... only the e-mail addresses are used.
+USERS:
+Peeyush.Thakur@consilio.com	Thakur	Peeyush
+Rob.Smith@consilio.com	Smith	Rob
+Sinda.Francis@consilio.com	Francis	Sinda
+Rahul.Anil@consilio.com	Anil	Rahul
+David.McCormick@consilio.com	McCormick	David
+Lori.Ham@consilio.com	Ham	Lori
+Sam.Charbonneau@consilio.com	Charbonneau	Sam
+Bhanu.Singh@consilio.com	Singh	Bhanu

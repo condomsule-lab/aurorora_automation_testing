@@ -1,0 +1,242 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Aurora</title>
+<style>
+body{margin:0;background:#0b1020;color:#e5e7eb;font:14px 'Segoe UI',Arial,sans-serif}
+.top{height:56px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid #1f2937;font:20px Georgia,serif}
+.main{padding:24px 60px}
+button{background:#1e2235;color:#c7d2fe;border:1px solid #2e3450;border-radius:6px;padding:6px 12px;cursor:pointer;font:13px 'Segoe UI',Arial}
+button[disabled]{opacity:.45;cursor:default}
+.primary{background:#5b5bf7;color:#fff}
+.field{position:relative;border:1px solid #2e3450;border-radius:6px;height:44px;margin:10px 0;background:#121528;cursor:pointer;width:430px}
+.field .fl{position:absolute;left:10px;top:13px;color:#9ca3af;pointer-events:none}
+.field.has .fl{top:3px;font-size:10px}
+.field .val{position:absolute;left:10px;top:20px;right:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.field .chev{position:absolute;right:10px;top:12px;color:#9ca3af;pointer-events:none}
+.pop{position:absolute;background:#121528;border:1px solid #3b4270;border-radius:6px;z-index:50;max-height:300px;overflow:auto;width:430px}
+.opt{display:block;padding:8px 10px;cursor:pointer}.opt:hover{background:#1e2440}
+.opt small{display:block;color:#9ca3af;font-size:11px}
+table{border-collapse:collapse;width:100%} td,th{padding:8px;border-bottom:1px solid #1f2937;text-align:left}
+tr.row{cursor:pointer} tr.row:hover{background:#151a30}
+.hdr{display:flex;gap:16px;align-items:center;padding:16px 0}
+.hdr h1{font:30px Georgia,serif;margin:0}
+.av{width:56px;height:56px;border-radius:10px;background:#6366f1;display:flex;align-items:center;justify-content:center;font-size:22px}
+.badge{border:1px solid #374151;border-radius:12px;padding:2px 8px;margin-right:6px;font-size:12px}
+.bar{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #1f2937;border-bottom:1px solid #1f2937;padding:10px 0;color:#9ca3af;font-size:12px;letter-spacing:.08em}
+.sec{border-bottom:1px solid #1f2937;padding:16px 0 16px 60px}
+.chead{display:flex;align-items:center;gap:8px;cursor:pointer}
+.chead h3{font:20px Georgia,serif;margin:0}
+.grid{display:grid;grid-template-columns:200px 1fr;gap:8px;margin-top:10px}
+.proj{border-bottom:1px solid #1f2937;padding:8px 0}
+.proj h4{margin:0 0 4px;font-size:15px}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#14532d;color:#bbf7d0;padding:8px 14px;border-radius:6px}
+.form{border:1px solid #2e3450;border-radius:8px;padding:16px;margin:12px 0;max-width:620px}
+.pg{border:1px solid #2e3450;border-radius:8px;padding:10px;margin:10px 0;width:430px}
+.pgh{display:flex;justify-content:space-between;align-items:flex-start}
+.card{border:1px solid #2e3450;border-radius:6px;padding:6px;margin:6px 0;cursor:pointer}
+.chip{display:inline-block;background:#3730a3;border-radius:12px;padding:2px 10px;font-size:11px;margin:4px 0}
+.actions{display:flex;justify-content:space-between;margin-top:10px;max-width:600px}
+.overlay{position:fixed;inset:0;background:rgba(5,8,20,.7);display:flex;align-items:center;justify-content:center;z-index:99;font-size:30px}
+small{color:#9ca3af}
+</style></head>
+<body><div class="top">Aurora <small style="font-size:11px;margin-left:6px">by Consilio</small></div>
+<div id="root"></div><div id="portal"></div>
+<script>
+const SEED_VERSION = "__SEED_VERSION__";
+const CLIENTS = ['Aerwave','American International Group, Inc. (AIG)','Core Specialty Insurance','Dentons','Goodwin Procter',
+  'Goodwin Procter LLP','Goodwin Procter LLP - UK','Holcim Ltd','Inyarek Partners','Kimberly-Clark Corporation',
+  'Link-Belt Construction Equipment Company','Skadden, Arps, Slate, Meagher, & Flom'];
+const GP = [
+  {name:'Goodwin Procter - Daniel Sullivan - General Corporate Matters - 2025', ws:['A27001 - Goodwin Procter - Daniel Sullivan - General Corporate Matters - 2025'], dc:'Chicago-Direct'},
+  {name:'Goodwin Procter - Boston - Estes Energy Solutions, Inc.-Proterra Litigation - 2025', ws:['A27002 - Goodwin Procter - Boston - Estes Energy'], dc:'Chicago-Direct'},
+  {name:'Goodwin Procter - Compass Therapeutics LLC - SEC Investigation - 2026 - Archive', ws:['A30000 - Compass archive'], dc:'Chicago'},
+  {name:'Goodwin Procter - Compass Therapeutics LLC - SEC Investigation - 2026', ws:['A33881 - Goodwin Procter - Compass Therapeutics LLC - SEC Investigation - 2026','A33882 - Goodwin Procter - Compass Therapeutics LLC - SEC Investigation - Phase 2'], dc:'Chicago'},
+  {name:'Goodwin Procter - Zealand Pharma - Roche CVOT Dispute - 2026', ws:['A26144 - Goodwin Procter - Zealand Pharma - Roche CVOT Dispute - 2026'], dc:'Chicago'},
+];
+const PROJECTS = {'Goodwin Procter LLP': GP};
+const DEFAULT_PROJECTS = [{name:'Generic Project - 2026', ws:['A11111 - Generic Project - 2026'], dc:'Chicago'}];
+const P = (name, ws, ppg='Consilio Advanced User') => ({name, ws:[ws], ppg});
+const SEED = [
+  {email:'Rahul.Anil@consilio.com', first:'Rahul', last:'Anil', status:'Active', clients:[
+    {name:'Holcim Ltd', role:'Consilio User', cpg:'Portal No Access User', projects:[]},
+    {name:'Dentons', role:'Consilio User', cpg:'Portal No Access User', projects:[P('Goodwin Procter - Gulf Oil MTBE PA - 2026','A25150 - Goodwin Procter - Gulf Oil MTBE PA - 2026')]},
+    {name:'Goodwin Procter LLP', role:'Consilio User', cpg:'Portal No Access User', collapsed:true, projects:[P('Goodwin Procter - Zealand Pharma - Roche CVOT Dispute - 2026','A26144 - Goodwin Procter - Zealand Pharma - Roche CVOT Dispute - 2026')]},
+  ]},
+  {email:'David.McCormick@consilio.com', first:'David', last:'McCormick', status:'Active', clients:[
+    {name:'Skadden, Arps, Slate, Meagher, & Flom', role:'Consilio User', cpg:'Portal Advanced User', projects:[
+      P('Skadden - Underdog - IG Group Purchase - ED - 2026','A29746 - Skadden - Underdog - IG Group Purchase - ED - 2026'),
+      P('Skadden - Underdog - Levine PrizePicks Subpoena - ED - 2026','A32637 - Skadden - Underdog - Levine PrizePicks Subpoena - ED - 2026')]},
+    {name:'Goodwin Procter', role:'Consilio User', cpg:'Portal Advanced User', projects:[]},
+  ]},
+  {email:'Lori.Ham@consilio.com', first:'Lori', last:'Ham', status:'Active', clients:[
+    {name:'Holcim Ltd', role:'Consilio User', cpg:'Portal No Access User', projects:[]},
+    {name:'Goodwin Procter LLP', role:'Consilio User', cpg:'Portal No Access User', projects:[
+      P('Goodwin Procter Larimar Therapeutics Inc DOJ Investigation 2026','A27972 - Goodwin Procter Larimar Therapeutics Inc DOJ Investigation 2026'),
+      P('Goodwin Procter - Compass Therapeutics LLC - SEC Investigation - 2026','A33881 - Goodwin Procter - Compass Therapeutics LLC - SEC Investigation - 2026')]},
+  ]},
+  {email:'Sam.Charbonneau@consilio.com', first:'Sam', last:'Charbonneau', status:'Inactive', clients:[]},
+];
+let db;
+if (localStorage.getItem('mockver') !== SEED_VERSION) { db = JSON.parse(JSON.stringify(SEED)); localStorage.setItem('mockver', SEED_VERSION); save(); }
+else db = JSON.parse(localStorage.getItem('mockdb'));
+function save(){ localStorage.setItem('mockdb', JSON.stringify(db)); }
+function h(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})) {
+    if (k==='class') e.className=v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k==='style') e.style.cssText=v; else e.setAttribute(k,v);
+  }
+  for (const c of kids.flat()) { if (c==null||c===false) continue; e.appendChild(typeof c==='string' ? document.createTextNode(c) : c); }
+  return e;
+}
+const root = document.getElementById('root');
+let openPop = null;
+function closePop(){ if (openPop) { openPop.remove(); openPop = null; } }
+document.addEventListener('mousedown', e => { if (openPop && !openPop.contains(e.target) && !openPop._field.contains(e.target)) closePop(); }, true);
+function toast(msg){ const t = h('div',{class:'toast'}, msg); document.body.append(t); setTimeout(()=>t.remove(), 4000); }
+function saving(fn){ const o = h('div',{class:'overlay'},'...'); document.body.append(o); setTimeout(()=>{ o.remove(); fn(); }, 900); }
+function go(path){ history.pushState({}, '', path); route(); }
+window.addEventListener('popstate', route);
+function route(){ root.innerHTML=''; closePop(); if (location.pathname.startsWith('/users/details')) renderProfile(); else renderList(); }
+
+function dropdown({label, portal, search, multi, getOptions, onPick, getSelected}){
+  const val = h('div',{class:'val'});
+  const el = h('div',{class:'field'}, h('span',{class:'fl'}, label), val, h('span',{class:'chev'},'v'));
+  el.addEventListener('click', () => { if (openPop && openPop._field===el) { closePop(); return; } closePop(); open(); });
+  function open(){
+    const pop = h('div',{class:'pop'}); pop._field = el;
+    let sel = multi ? [...(getSelected()||[])] : null;
+    const list = h('div'); let input, selBtn;
+    if (search) { input = h('input',{placeholder:'Search', style:'width:90%;margin:6px;padding:6px;background:#0b1020;color:#fff;border:1px solid #333'});
+      pop.append(input); input.addEventListener('input', () => setTimeout(()=>draw(input.value), 400)); }
+    pop.append(list);
+    if (multi) { const ft = h('div',{style:'display:flex;justify-content:space-between;padding:6px'});
+      selBtn = h('button',{class:'primary', onclick:()=>{ onPick(sel); closePop(); }}, 'Select 0');
+      ft.append(h('button',{onclick:()=>{ sel=[]; draw(''); }},'Clear All'), selBtn); pop.append(ft); }
+    function draw(q){
+      list.innerHTML='';
+      for (const o of getOptions().filter(o => !q || o.text.toLowerCase().includes(q.toLowerCase()))) {
+        if (multi) {
+          const cb = h('input',{type:'checkbox'}); cb.checked = sel.includes(o.value);
+          cb.addEventListener('change', () => { if (cb.checked) sel.push(o.value); else sel = sel.filter(x=>x!==o.value); selBtn.textContent = 'Select ' + sel.length; });
+          list.append(h('label',{class:'opt'}, cb, ' ', h('span',{}, o.text)));
+        } else list.append(h('div',{class:'opt', onclick:()=>{ onPick(o); closePop(); }}, h('div',{}, o.text), ...(o.sub||[]).map(s=>h('small',{},s))));
+      }
+      if (selBtn) selBtn.textContent = 'Select ' + sel.length;
+    }
+    draw('');
+    if (portal) { const r = el.getBoundingClientRect(); pop.style.left=(r.left+scrollX)+'px'; pop.style.top=(r.bottom+scrollY+2)+'px'; document.getElementById('portal').append(pop); }
+    else { pop.style.position='relative'; el.after(pop); }
+    openPop = pop; if (input) input.focus();
+  }
+  return {el, setText(t){ val.textContent = t||''; el.classList.toggle('has', !!t); }};
+}
+
+function renderList(){
+  const main = h('div',{class:'main'}, h('h1',{style:'font:28px Georgia,serif'},'Manage Team Members'));
+  const input = h('input',{type:'text', style:'position:absolute;left:10px;top:18px;width:390px;background:transparent;border:0;color:#fff;outline:none'});
+  const field = h('div',{class:'field', style:'cursor:text'}, h('span',{class:'fl'},'Search'), input);
+  input.addEventListener('focus', ()=>field.classList.add('has'));
+  const tabs = h('div',{style:'margin:10px 0'}); const tbody = h('tbody');
+  main.append(field, tabs, h('table',{}, h('thead',{}, h('tr',{}, ...['Name','Email Address','Role','Status','Client'].map(x=>h('th',{},x)))), tbody));
+  let timer;
+  function fill(q){
+    tbody.innerHTML=''; const rows=[]; q=q.toLowerCase();
+    for (const u of db) { if (q && !u.email.toLowerCase().includes(q) && !(u.last+', '+u.first).toLowerCase().includes(q)) continue;
+      for (const c of (u.clients.length ? u.clients : [{name:''}])) rows.push([u,c]); }
+    tabs.textContent = `All Team Members (${rows.length})`;
+    for (const [u,c] of rows) tbody.append(h('tr',{class:'row', onclick:()=>{ sessionStorage.setItem('sel', u.email); go('/users/details'); }},
+      h('td',{},`${u.last}, ${u.first}`), h('td',{}, u.email.toLowerCase()), h('td',{},'Consilio User'), h('td',{},u.status), h('td',{},c.name)));
+  }
+  input.addEventListener('input', ()=>{ clearTimeout(timer); tabs.textContent='All Team Members (0)'; tbody.innerHTML=''; timer=setTimeout(()=>fill(input.value.trim()), 900); });
+  fill(''); root.append(main);
+}
+
+function projectForm({client, mode, onCancel, onSave, getClient, onChange}){
+  const st = {project:null, ws:[], ppg:null, pgOpen:false};
+  const wrap = h('div',{class: mode==='project' ? 'form' : ''});
+  wrap.append(h('h4',{},'Project Access'), h('small',{},'Optionally assign this team member to a specific project, project permission group, and workspace.'));
+  const projField = dropdown({label:'Project', portal:true, search:true,
+    getOptions:()=>(PROJECTS[getClient ? getClient() : client] || DEFAULT_PROJECTS).map(p=>({value:p, text:p.name, sub:['Hosting Location: United States','Data Center: '+p.dc]})),
+    onPick:o=>{ st.project=o.value; st.ws=[]; st.ppg = mode==='embedded' ? 'Project Advanced User' : 'Consilio Advanced User'; projField.setText(o.text); refresh(); }});
+  const pgBox = h('div',{class:'pg'});
+  const wsField = dropdown({label:'Workspace(s)', portal:true, multi:true, getOptions:()=> st.project ? st.project.ws.map(w=>({value:w,text:w})) : [],
+    onPick:sel=>{ st.ws=sel; refresh(); }, getSelected:()=>st.ws});
+  const chips = h('div');
+  wrap.append(projField.el, h('small',{},'Hosting Location: --  Data Center: --'), pgBox, wsField.el, chips);
+  let addBtn;
+  if (mode==='project') { addBtn = h('button',{class:'primary', onclick:()=>onSave(st.project, st.ws, st.ppg)},'Add Project');
+    wrap.append(h('div',{class:'actions'}, h('button',{onclick:onCancel},"Don't Save"), addBtn)); }
+  function refresh(){
+    pgBox.innerHTML='';
+    const chg = h('button',{},'Change');
+    pgBox.append(h('div',{class:'pgh'}, h('div',{}, h('b',{},'Project Permission Group'), h('br'), h('small',{},'Overrides the Client Permission Group for the selected project only.')), chg));
+    if (!st.project) { pgBox.append(h('small',{},'You can choose a project permission group once a project has been defined.')); chg.disabled=true; }
+    else if (st.pgOpen) { for (const g of ['Client Advanced User','Client Basic User','Consilio Advanced User','Project Advanced User'])
+      pgBox.append(h('div',{class:'card', onclick:()=>{ st.ppg=g; st.pgOpen=false; refresh(); }}, h('b',{}, g), h('br'), h('small',{},'Some description of this group.'))); }
+    else pgBox.append(h('div',{}, h('span',{},'✓ '), h('b',{}, st.ppg), h('br'), h('small',{},'This permission group is system-defined standard and is intended for all advanced Consilio Level 1 PMs.'), h('br'), h('a',{href:'#'},'More Details')));
+    chg.addEventListener('click', ()=>{ st.pgOpen=!st.pgOpen; refresh(); });
+    chips.innerHTML=''; for (const w of st.ws) chips.append(h('span',{class:'chip'}, w));
+    wsField.setText(st.ws.join(', '));
+    if (addBtn) addBtn.disabled = !(st.project && st.ws.length);
+    if (onChange) onChange(st);
+  }
+  refresh(); wrap.state = st; return wrap;
+}
+
+function renderProfile(){
+  const u = db.find(x => x.email === sessionStorage.getItem('sel'));
+  const main = h('div',{class:'main'}, 'Loading...'); root.append(main);
+  setTimeout(()=>{ main.innerHTML=''; buildProfile(main, u); }, 700);
+}
+function buildProfile(main, u){
+  main.append(h('small',{}, h('a',{href:'#', onclick:e=>{ e.preventDefault(); go('/users'); }},'Manage Team Members'),' > Team Member Profile'));
+  main.append(h('div',{class:'hdr'}, h('div',{class:'av'}, u.first[0]+u.last[0]),
+    h('div',{}, h('h1',{},`${u.first} ${u.last}`), h('div',{}, u.email), h('div',{style:'margin-top:6px'}, h('span',{class:'badge'}, u.status), h('span',{class:'badge'},'Non-Billable'))),
+    h('button',{style:'margin-left:auto'},'Edit Details')));
+  const anc = h('button',{onclick:()=>{ anc.disabled=true; slot.innerHTML=''; slot.append(newClientForm()); }}, '+ Assign New Client');
+  main.append(h('div',{class:'bar'}, h('span',{},'CLIENT LIST'), anc));
+  const slot = h('div'), list = h('div'); main.append(slot, list);
+  function renderClients(){ list.innerHTML=''; if (!u.clients.length) list.append(h('p',{},'This user is not assigned to a client yet.')); for (const c of u.clients) list.append(section(c)); }
+  function section(c){
+    const sec = h('section',{class:'sec'});
+    sec.append(h('div',{class:'chead', onclick:()=>{ c.collapsed=!c.collapsed; save(); sec.replaceWith(section(c)); }}, h('span',{}, c.collapsed?'v':'^'), h('h3',{}, c.name)));
+    if (c.collapsed) return sec;
+    const projs = c.projects.length ? h('div',{}, ...c.projects.map(p => h('div',{class:'proj'}, h('h4',{}, p.name), h('small',{},'Hosting Location: United States'),
+        h('div',{}, h('small',{},'Workspaces'), ...p.ws.map(w=>h('div',{}, w))), h('div',{}, h('b',{}, p.ppg)), h('a',{href:'#'},'Project Permission Group Details'))))
+      : h('div',{},'This user has not been assigned to any projects.');
+    sec.append(h('div',{class:'grid'}, h('b',{},'Role:'), h('div',{}, c.role), h('b',{},'Client Permission Group:'),
+      h('div',{}, h('div',{}, c.cpg), h('small',{},'This permission group is system-defined standard.')), h('b',{},'Projects:'), projs));
+    const ap = h('button',{}, '+ Assign Project');
+    const actions = h('div',{class:'actions'}, ap, h('button',{},'Remove Client'));
+    ap.addEventListener('click', ()=>{ actions.style.display='none';
+      const f = projectForm({client:c.name, mode:'project', onCancel:()=>{ f.remove(); actions.style.display=''; },
+        onSave:(p,ws,ppg)=>saving(()=>{ c.projects.push({name:p.name, ws, ppg}); save(); renderClients(); toast('Project successfully added'); })});
+      sec.insertBefore(f, actions); });
+    sec.append(actions); return sec;
+  }
+  function newClientForm(){
+    const st = {client:null, role:null, cpg:null};
+    let pf = null, add = null;
+    const f = h('div',{class:'form'});
+    f.append(h('h3',{style:'font:20px Georgia,serif'},'Assign New Client'), h('h4',{},'Client Access'), h('small',{},'Select the client, role, and default permission group for this team member.'));
+    const cf = dropdown({label:'Client*', portal:true, getOptions:()=>CLIENTS.filter(n=>!u.clients.some(c=>c.name===n)).map(n=>({value:n,text:n})), onPick:o=>{ st.client=o.value; cf.setText(o.text); upd(); }});
+    const rf = dropdown({label:'Role*', portal:false, getOptions:()=>['Client Administrator','Consilio User','Client User'].map(n=>({value:n,text:n})), onPick:o=>{ st.role=o.value; rf.setText(o.text); upd(); }});
+    const cpgBox = h('div',{class:'pg'});
+    pf = projectForm({mode:'embedded', getClient:()=>st.client, onChange:()=>upd()});
+    add = h('button',{class:'primary', onclick:()=>saving(()=>{ const ps = pf.state;
+      u.clients.unshift({name:st.client, role:st.role, cpg:st.cpg, projects: ps.project ? [{name:ps.project.name, ws:ps.ws, ppg:ps.ppg}] : []});
+      save(); f.remove(); anc.disabled=false; renderClients(); toast('Client successfully added'); })}, 'Add Client');
+    f.append(cf.el, rf.el, cpgBox, pf, h('div',{class:'actions'}, h('button',{onclick:()=>{ f.remove(); anc.disabled=false; }}, "Don't Save"), add));
+    function upd(){
+      cpgBox.innerHTML='';
+      cpgBox.append(h('div',{class:'pgh'}, h('div',{}, h('b',{},'Client Permission Group*'), h('br'), h('small',{},'Defines the default permissions applied across all projects within this client.')), h('button',{},'Change')));
+      if (st.client && st.role) { st.cpg = st.cpg || 'Portal Advanced User'; cpgBox.append(h('div',{}, h('span',{},'✓ '), h('b',{}, st.cpg))); }
+      else cpgBox.append(h('small',{},'You can choose a client permission group once a client and role have been defined.'));
+      if (add && pf) add.disabled = !(st.client && st.role && (!pf.state.project || pf.state.ws.length));
+    }
+    upd(); return f;
+  }
+  renderClients();
+}
+route();
+</script></body></html>
